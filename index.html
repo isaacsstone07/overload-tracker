@@ -6,26 +6,90 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Overload Tracker</title>
 
+  <!-- HOME-SCREEN ICON: the plate stack, used when you "Add to Home Screen" -->
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <!-- The name shown under the icon on your home screen -->
+  <meta name="apple-mobile-web-app-title" content="Overload">
+  <!-- Browser-tab icon: the same plate stack, drawn right here as SVG (no extra file) -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%231A1A1A'/%3E%3Crect x='22' y='12' width='20' height='10' fill='%23FF3D2E'/%3E%3Crect x='16' y='27' width='32' height='10' fill='%23EDEAE3'/%3E%3Crect x='10' y='42' width='44' height='10' fill='%23EDEAE3'/%3E%3C/svg%3E">
+  <!-- Colors the phone's browser bar to match the app -->
+  <meta name="theme-color" content="#0B0B0B">
+
+  <!-- Fonts from Google Fonts: Anton (headlines), Barlow Condensed (numbers + labels), Barlow (text) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@500;700;800&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+
   <style>
     /* ---------- CSS: how things look ---------- */
+
+    /* DESIGN TOKENS: every color and font lives here, once.
+       Change a value here and the whole app changes with it. */
+    :root {
+      --iron: #0B0B0B;     /* background */
+      --rubber: #1A1A1A;   /* cards and inputs */
+      --steel: #2B2B2B;    /* borders and dividers */
+      --steel-light: #3A3A3A;
+      --dust: #9A968E;     /* small labels */
+      --dust-light: #B5B1A8; /* secondary text */
+      --chalk: #EDEAE3;    /* main text */
+      --accent: #FF3D2E;   /* Plate red: means PROGRESS only */
+
+      --font-head: 'Anton', Impact, sans-serif;
+      --font-num: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+      --font-body: 'Barlow', system-ui, sans-serif;
+    }
+
     body {
       margin: 0;
       padding: 16px;
-      font-family: -apple-system, system-ui, sans-serif;
-      background: #111;
-      color: #eee;
+      font-family: var(--font-body);
+      color: var(--chalk);
+      /* Chalk-dust specks: tiny dots repeated across the background */
+      background-color: var(--iron);
+      background-image: radial-gradient(#26241F 1px, transparent 1.5px);
+      background-size: 13px 13px;
     }
 
-    h1, h2 { text-align: center; }
-    h1 { font-size: 24px; }
-    h2 { font-size: 20px; }
+    /* Headings: heavy, uppercase */
+    h2 {
+      font-family: var(--font-head);
+      font-weight: 400;
+      font-size: 30px;
+      line-height: 1;
+      text-transform: uppercase;
+      text-align: center;
+      margin: 20px 0 12px;
+    }
+
+    /* Logo: plate stack + OVERLOAD */
+    .logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 4px 0 16px;
+    }
+    .logo h1 {
+      margin: 0;
+      font-family: var(--font-head);
+      font-weight: 400;
+      font-size: 36px;
+      line-height: 1;
+      text-transform: uppercase;
+      letter-spacing: 0.01em;
+    }
 
     /* Only one screen is visible at a time; the "hidden" class hides the rest */
     .hidden { display: none; }
 
     #today {
-      font-size: 18px;
-      color: #aaa;
+      font-family: var(--font-num);
+      font-weight: 700;
+      font-size: 20px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--dust-light);
       text-align: center;
     }
 
@@ -41,40 +105,73 @@
       max-width: 400px;
       margin: 0 auto 16px;
       padding: 12px 16px;
-      background: #222;
-      color: #eee;
-      border: 2px solid #444;
-      border-radius: 16px;
+      background: var(--rubber);
+      color: var(--chalk);
+      border: 2px solid var(--steel);
     }
     #stopwatch-time {
-      font-size: 36px;
-      font-weight: bold;
+      font-family: var(--font-num);
+      font-size: 48px;
+      font-weight: 800;
+      line-height: 1;
       font-variant-numeric: tabular-nums; /* stops digits jiggling as they change */
     }
+
+    /* On the Home screen only, the stopwatch is the hero: 120px numbers,
+       with the labels stacked above and below so it fits a phone.
+       body[data-screen="..."] is set by showScreen() in the JavaScript. */
+    body[data-screen="home-screen"] #stopwatch {
+      flex-direction: column;
+      gap: 6px;
+      padding: 16px;
+    }
+    body[data-screen="home-screen"] #stopwatch-time {
+      font-size: 120px;
+      line-height: 0.9;
+    }
+    body[data-screen="home-screen"] .stopwatch-label {
+      width: auto;
+      text-align: center;
+    }
     .stopwatch-label {
+      font-family: var(--font-num);
+      font-weight: 700;
       font-size: 13px;
-      color: #888;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--dust);
       width: 70px;
     }
     .stopwatch-label:last-child { text-align: right; }
-    #stopwatch:active { background: #333; } /* darker flash when tapped */
+    #stopwatch:active { background: var(--steel); } /* darker flash when tapped */
 
     .hint {
-      color: #777;
+      color: var(--dust-light);
       font-size: 14px;
       text-align: center;
     }
 
-    /* General buttons and inputs: big enough for thumbs */
+    /* General buttons and inputs: big enough for thumbs, square and heavy */
     button, input, select {
+      font-family: var(--font-body);
       font-size: 16px; /* 16px+ stops iPhones zooming in when you tap an input */
       padding: 10px;
-      border-radius: 8px;
-      border: 1px solid #444;
-      background: #222;
-      color: #eee;
+      border-radius: 0;
+      border: 2px solid var(--steel);
+      background: var(--rubber);
+      color: var(--chalk);
     }
-    button:active { background: #333; }
+    button {
+      font-family: var(--font-num);
+      font-weight: 700;
+      font-size: 17px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    button:active { background: var(--steel); }
+    input::placeholder { color: var(--dust); }
+    input:focus, select:focus { outline: 2px solid var(--chalk); outline-offset: -2px; }
 
     .nav-button {
       display: block;
@@ -85,12 +182,30 @@
 
     /* One box per day on the Setup screen */
     .day-card {
-      background: #1a1a1a;
-      border: 1px solid #333;
-      border-radius: 12px;
-      padding: 12px;
+      position: relative; /* lets the knurled strip sit along the top edge */
+      background: var(--rubber);
+      border: 2px solid var(--steel);
+      border-radius: 0;
+      padding: 20px 12px 12px;
       margin-bottom: 16px;
     }
+
+    /* KNURLING: the crosshatch grip pattern from a barbell, along the top of cards.
+       ::before adds a decoration without needing any extra HTML. */
+    .day-card::before,
+    .info-box::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 8px;
+      background-color: var(--rubber);
+      background-image:
+        repeating-linear-gradient(45deg, var(--steel-light) 0 2px, transparent 2px 7px),
+        repeating-linear-gradient(-45deg, var(--steel-light) 0 2px, transparent 2px 7px);
+    }
+
     .day-header {
       display: flex;
       align-items: center;
@@ -98,22 +213,45 @@
     }
     .day-header strong {
       flex: 1; /* name takes the spare space, buttons sit on the right */
+      font-family: var(--font-head);
+      font-weight: 400;
+      font-size: 26px;
+      line-height: 1;
+      text-transform: uppercase;
+    }
+
+    /* Small icon buttons (↑ ↓ ✕): square, and at least 44px so thumbs can hit them */
+    .day-header button,
+    .exercise-row button,
+    .session-row button {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0;
       font-size: 18px;
     }
-    .day-header button { padding: 6px 10px; }
 
     .exercise-row {
       display: flex;
       align-items: center;
       gap: 8px;
-      padding: 8px 0;
-      border-bottom: 1px solid #2a2a2a;
+      padding: 10px 0;
+      border-bottom: 2px solid var(--steel);
     }
-    .exercise-row span { flex: 1; }
-    .exercise-row small { color: #888; }
-    .exercise-row button { padding: 4px 10px; }
+    .exercise-row span { flex: 1; font-weight: 600; font-size: 17px; }
+    .exercise-row small {
+      color: var(--dust-light);
+      font-family: var(--font-num);
+      font-weight: 500;
+      font-size: 15px;
+    }
 
-    .rest-note { color: #777; font-style: italic; }
+    .rest-note {
+      font-family: var(--font-num);
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--dust);
+    }
 
     /* The "add exercise" mini form inside each day */
     .add-exercise {
@@ -144,29 +282,161 @@
       margin: 0 auto;
     }
     #start-area.hidden { display: none; }
-    #day-picker { flex: 1; min-width: 0; }
-    #start-day { flex: 1; font-weight: bold; }
+    #day-picker {
+      flex: 1;
+      min-width: 0;
+      font-family: var(--font-num);
+      font-weight: 700;
+      font-size: 18px;
+      text-transform: uppercase;
+    }
+    /* Start is the main action on Home, so it gets the red primary look */
+    #start-day {
+      flex: 1;
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--iron);
+      font-family: var(--font-head);
+      font-weight: 400;
+      font-size: 22px;
+      letter-spacing: 0.05em;
+    }
+    #start-day:active { background: #E02E20; }
+
+    /* "TODAY" label + day name */
+    .today-label {
+      display: block;
+      font-size: 14px;
+      letter-spacing: 0.2em;
+      color: var(--dust);
+    }
+    .today-name {
+      display: block;
+      margin-top: 2px;
+      font-family: var(--font-head);
+      font-size: 52px;
+      line-height: 1;
+      letter-spacing: 0.01em;
+      color: var(--chalk);
+    }
 
     /* Workout screen: one big button per exercise */
+    /* (also used for the History list) */
     .exercise-button {
       display: block;
       width: 100%;
       margin-bottom: 10px;
+      padding: 14px 16px;
       text-align: left;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      line-height: 1.1;
     }
-    .exercise-button small { color: #888; }
-    .done { color: #5c5; } /* green "logged" tick */
+    .exercise-button small {
+      display: block;
+      margin-top: 4px;
+      font-family: var(--font-body);
+      font-weight: 400;
+      font-size: 14px;
+      letter-spacing: 0;
+      text-transform: none;
+      color: var(--dust-light);
+    }
+    .done { color: var(--accent); } /* "logged" tick: progress, so accent */
 
     /* Log screen */
     .info-box {
-      background: #1a1a1a;
-      border: 1px solid #333;
-      border-radius: 12px;
-      padding: 12px;
+      position: relative; /* for the knurled strip */
+      background: var(--rubber);
+      border: 2px solid var(--steel);
+      border-radius: 0;
+      padding: 18px 12px 12px;
       margin-bottom: 12px;
+      font-family: var(--font-num);
+      font-size: 18px;
+      font-variant-numeric: tabular-nums;
     }
-    .info-box .label { color: #888; font-size: 14px; }
-    .target-up { color: #fc5; } /* yellow when it's time to add weight */
+    .info-box .label {
+      font-family: var(--font-num);
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--dust);
+    }
+    .target-up { color: var(--accent); } /* time to add weight = progress */
+
+    /* Today's target: the weight is the hero (56px) */
+    .target-line {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 6px 10px;
+      margin-top: 4px;
+      font-family: var(--font-num);
+      font-variant-numeric: tabular-nums;
+    }
+    .target-weight { font-size: 56px; font-weight: 800; line-height: 1; }
+    .target-unit { font-size: 16px; font-weight: 700; color: var(--dust); text-transform: uppercase; }
+    .target-reps { font-family: var(--font-num); font-size: 28px; font-weight: 700; line-height: 1; }
+
+    /* THE ADD-WEIGHT MOMENT: red border + hazard stripe (used nowhere else) */
+    .add-weight {
+      margin-bottom: 12px;
+      background: #141414;
+      border: 3px solid var(--accent);
+    }
+    .hazard-stripe {
+      height: 12px;
+      background: repeating-linear-gradient(-45deg, var(--accent) 0 12px, var(--iron) 12px 24px);
+    }
+    .add-weight-body {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 14px 16px 16px;
+    }
+    .add-weight-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-num);
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .add-weight-numbers {
+      display: flex;
+      align-items: flex-end;
+      gap: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+    .add-weight-weight {
+      font-family: var(--font-num);
+      font-weight: 800;
+      font-size: 96px;
+      line-height: 0.85;
+    }
+    .add-weight-side {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      padding-bottom: 4px;
+    }
+    .plus-chip {
+      padding: 3px 8px;
+      background: var(--accent);
+      color: var(--iron); /* black on red: readable */
+      font-family: var(--font-num);
+      font-weight: 800;
+      font-size: 18px;
+      text-transform: uppercase;
+    }
+    .add-weight-note { margin: 0; font-size: 14px; line-height: 1.4; color: var(--dust-light); }
 
     .set-row {
       display: grid;
@@ -175,8 +445,28 @@
       gap: 6px;
       margin-bottom: 8px;
     }
-    .set-row input { width: 100%; min-width: 0; box-sizing: border-box; }
-    .set-row span { color: #888; }
+    /* The numbers you type: 40px, condensed, easy to read at arm's length */
+    .set-row input {
+      width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
+      padding: 6px 8px;
+      background: var(--iron);
+      border-color: var(--steel-light);
+      font-family: var(--font-num);
+      font-size: 40px;
+      font-weight: 800;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+    .set-row input::placeholder { font-size: 18px; font-weight: 500; }
+    .set-row span {
+      color: var(--dust);
+      font-family: var(--font-num);
+      font-weight: 700;
+      font-size: 15px;
+      text-transform: uppercase;
+    }
 
     /* Backup */
     .backup-buttons {
@@ -188,29 +478,63 @@
     .backup-buttons button { flex: 1; }
 
     /* History */
-    .stalled { color: #f84; } /* orange warning */
+    .stalled { font-family: var(--font-num); font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--chalk); } /* bold, but NOT red: red only means progress */
     .session-row {
       display: flex;
       align-items: center;
       gap: 8px;
       padding: 10px 0;
-      border-bottom: 1px solid #2a2a2a;
+      border-bottom: 2px solid var(--steel);
     }
-    .session-row span { flex: 1; }
-    .session-row small { color: #888; }
-    .session-row button { padding: 4px 10px; }
+    /* The date: small condensed label above the sets */
+    .session-row span {
+      flex: 1;
+      font-family: var(--font-num);
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--dust);
+    }
+    /* Past sessions in History: 20px condensed numbers */
+    .session-row small {
+      display: block;
+      margin-top: 2px;
+      color: var(--chalk);
+      font-family: var(--font-num);
+      font-weight: 500;
+      font-size: 20px;
+      letter-spacing: 0;
+      font-variant-numeric: tabular-nums;
+    }
 
+    /* Main action buttons (Save, Finish workout): red with black text,
+       because white text on red is too hard to read */
     .primary {
-      background: #2a5;
-      border-color: #2a5;
-      font-weight: bold;
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--iron);
+      font-family: var(--font-head);
+      font-weight: 400;
+      font-size: 22px;
+      letter-spacing: 0.05em;
     }
+    .primary:active { background: #E02E20; }
   </style>
 </head>
 
-<body>
+<!-- data-screen says which screen is showing; the CSS uses it (e.g. big stopwatch on Home) -->
+<body data-screen="home-screen">
   <!-- ---------- HTML: what's on the page ---------- -->
-  <h1>Overload Tracker</h1>
+  <!-- LOGO: three plates stacking up (the top one is the next plate you earn) -->
+  <header class="logo">
+    <svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true">
+      <rect x="22" y="12" width="20" height="10" fill="var(--accent)"></rect>
+      <rect x="16" y="27" width="32" height="10" fill="var(--chalk)"></rect>
+      <rect x="10" y="42" width="44" height="10" fill="var(--chalk)"></rect>
+    </svg>
+    <h1>Overload</h1>
+  </header>
 
   <!-- REST STOPWATCH: outside every screen, so it shows on all of them -->
   <button id="stopwatch">
@@ -348,6 +672,7 @@
         screen.classList.add("hidden");
       });
       screenToShow.classList.remove("hidden");
+      document.body.dataset.screen = screenToShow.id; // lets the CSS style each screen differently
       window.scrollTo(0, 0);
     }
 
@@ -377,7 +702,10 @@
 
       // Keep the index in range in case days were deleted
       if (data.nextDayIndex >= data.days.length) data.nextDayIndex = 0;
-      todayText.textContent = "Today: " + data.days[data.nextDayIndex].name;
+      // Small "TODAY" label above the day name in big heavy type
+      todayText.innerHTML =
+        '<span class="today-label">Today</span>' +
+        '<span class="today-name">' + escapeHtml(data.days[data.nextDayIndex].name) + '</span>';
 
       // Fill the dropdown with every day, and pre-select the next one
       dayPicker.innerHTML = data.days.map(function (day, i) {
@@ -650,7 +978,7 @@
 
     // ===== 8. THE SUGGESTION RULE (double progression) =====
     // Given an exercise and last session's sets, work out today's target.
-    // Returns { sets: [ {weight, reps}, ... ], addWeight: true/false }
+    // Returns { sets: [ {weight, reps}, ... ], addWeight: true/false, increment: lbs added (0 if none) }
     function suggestTarget(exercise, lastSets) {
       const increment = exercise.body === "lower" ? 10 : 5;
 
@@ -670,6 +998,7 @@
         // Time to add weight and drop back to the bottom of the range
         return {
           addWeight: true,
+          increment: increment, // so the screen can say "+5 LBS" or "+10 LBS"
           sets: previous.map(function (set) {
             return { weight: set.weight + increment, reps: exercise.repMin };
           }),
@@ -679,10 +1008,54 @@
       // Otherwise: same weight, one more rep per set (never above the top)
       return {
         addWeight: false,
+        increment: 0,
         sets: previous.map(function (set) {
           return { weight: set.weight, reps: Math.min(set.reps + 1, exercise.repMax) };
         }),
       };
+    }
+
+    // The target as BIG numbers: "135 lbs × 10 · 10 · 9".
+    // If the sets use different weights (rare), fall back to the plain list.
+    function targetHtml(sets) {
+      const sameWeight = sets.every(function (s) { return s.weight === sets[0].weight; });
+      if (!sameWeight) {
+        return `<div class="target-reps">${describeSets(sets)}</div>`;
+      }
+      const reps = sets.map(function (s) { return s.reps; }).join(" · ");
+      return `
+        <div class="target-line">
+          <span class="target-weight">${sets[0].weight}</span>
+          <span class="target-unit">lbs</span>
+          <span class="target-reps">× ${reps}</span>
+        </div>`;
+    }
+
+    // THE ADD-WEIGHT MOMENT: you hit the top of your range on every set.
+    // The one place the hazard stripe appears, so it feels like a win.
+    function addWeightHtml(target, exercise) {
+      const reps = target.sets.map(function (s) { return s.reps; }).join(" · ");
+      return `
+        <div class="add-weight">
+          <div class="hazard-stripe"></div>
+          <div class="add-weight-body">
+            <div class="add-weight-label">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="3" stroke-linecap="square" aria-hidden="true">
+                <path d="M12 20V4M5 11l7-7 7 7"></path>
+              </svg>
+              Earned it: go heavier
+            </div>
+            <div class="add-weight-numbers">
+              <span class="add-weight-weight">${target.sets[0].weight}</span>
+              <span class="add-weight-side">
+                <span class="plus-chip">+${target.increment} lbs</span>
+                <span class="target-reps">× ${reps}</span>
+              </span>
+            </div>
+            <p class="add-weight-note">Every set hit ${exercise.repMax} reps last time, the top of your range.</p>
+          </div>
+        </div>`;
     }
 
     // [ {weight:135, reps:10}, ... ] -> "135×10, 135×9"
@@ -720,12 +1093,11 @@
             <div class="label">Last time (${prettyDate(last.date)})</div>
             ${describeSets(last.sets)}
           </div>
+          ${target.addWeight ? addWeightHtml(target, ex) : `
           <div class="info-box">
             <div class="label">Today's target</div>
-            <span class="${target.addWeight ? "target-up" : ""}">
-              ${target.addWeight ? "⬆ Add weight! " : ""}${describeSets(target.sets)}
-            </span>
-          </div>`;
+            ${targetHtml(target.sets)}
+          </div>`}`;
       }
 
       // If you already logged this today, show what you saved so you can fix it
